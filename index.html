@@ -1,0 +1,1881 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Dashboard Executivo Porsche - Análise Avançada de Negócios de Vendas de Veículos">
+  <title>Porsche Executive Business Dashboard</title>
+  
+  <!-- Fontes Premium do Google (Outfit & Inter) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  
+  <!-- Biblioteca de Ícones (Lucide / FontAwesome via SVG ou CDN) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- ApexCharts CDN para Gráficos Premium -->
+  <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+
+  <!-- CSS Customizado de Alta Performance (Porsche Inspired) -->
+  <style>
+    /* Variáveis do Sistema de Design (Tema Escuro Padrão e Tema Claro Opcional) */
+    :root {
+      --bg-primary: #0A0A0C;
+      --bg-card: #121216;
+      --bg-card-hover: #18181F;
+      --text-primary: #FFFFFF;
+      --text-secondary: #8E8E93;
+      --accent-red: #D5001C;
+      --accent-red-hover: #FF1A35;
+      --border-color: rgba(255, 255, 255, 0.08);
+      --success: #34C759;
+      --warning: #FF9500;
+      --info: #007AFF;
+      --shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+      --shadow-sm: 0 4px 15px rgba(0, 0, 0, 0.2);
+      --font-title: 'Outfit', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --transition-smooth: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+      --glass-bg: rgba(18, 18, 22, 0.8);
+      --glass-border: rgba(255, 255, 255, 0.06);
+    }
+
+    [data-theme="light"] {
+      --bg-primary: #F8F9FA;
+      --bg-card: #FFFFFF;
+      --bg-card-hover: #F1F3F5;
+      --text-primary: #1D1D1F;
+      --text-secondary: #6E6E73;
+      --accent-red: #D5001C;
+      --accent-red-hover: #B50014;
+      --border-color: rgba(0, 0, 0, 0.08);
+      --success: #24B14B;
+      --warning: #E08200;
+      --info: #0066CC;
+      --shadow: 0 12px 40px rgba(0, 0, 0, 0.05);
+      --shadow-sm: 0 4px 15px rgba(0, 0, 0, 0.02);
+      --glass-bg: rgba(255, 255, 255, 0.8);
+      --glass-border: rgba(0, 0, 0, 0.06);
+    }
+
+    /* Reset Geral */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      transition: background-color 0.4s ease, color 0.4s ease;
+    }
+
+    /* Layout Principal */
+    header {
+      background-color: var(--bg-card);
+      border-bottom: 1px solid var(--border-color);
+      padding: 1rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: var(--shadow-sm);
+      transition: background-color 0.4s ease, border-color 0.4s ease;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    /* Logotipo Estilizado Porsche */
+    .brand-logo {
+      font-family: var(--font-title);
+      font-weight: 800;
+      font-size: 1.8rem;
+      letter-spacing: 4px;
+      color: var(--text-primary);
+      text-transform: uppercase;
+      position: relative;
+    }
+
+    .brand-logo span {
+      color: var(--accent-red);
+    }
+
+    .brand-tag {
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 2px;
+      color: var(--text-secondary);
+      border-left: 1px solid var(--border-color);
+      padding-left: 1rem;
+      text-transform: uppercase;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    /* Botão Tema */
+    .btn-icon {
+      background: none;
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition-smooth);
+    }
+
+    .btn-icon:hover {
+      background-color: var(--border-color);
+      transform: scale(1.05);
+    }
+
+    .container {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 2rem;
+      width: 100%;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    /* Barra de Filtros */
+    .filter-bar {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      align-items: flex-end;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      flex-grow: 1;
+      min-width: 200px;
+    }
+
+    .filter-group label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-secondary);
+    }
+
+    .filter-group select, .filter-group input {
+      background-color: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      outline: none;
+      transition: var(--transition-smooth);
+      width: 100%;
+    }
+
+    .filter-group select:focus, .filter-group input:focus {
+      border-color: var(--accent-red);
+      box-shadow: 0 0 0 2px rgba(213, 0, 28, 0.2);
+    }
+
+    .btn-reset {
+      background-color: transparent;
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: var(--transition-smooth);
+      height: 44px;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-reset:hover {
+      background-color: var(--border-color);
+    }
+
+    /* Grid de KPIs */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .kpi-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 1.5rem;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition-smooth);
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(213, 0, 28, 0.4);
+      background-color: var(--bg-card-hover);
+    }
+
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background-color: var(--text-secondary);
+      transition: var(--transition-smooth);
+    }
+
+    .kpi-card.kpi-revenue::before { background-color: var(--accent-red); }
+    .kpi-card.kpi-units::before { background-color: var(--info); }
+    .kpi-card.kpi-avg::before { background-color: var(--success); }
+    .kpi-card.kpi-top::before { background-color: var(--warning); }
+    .kpi-card.kpi-salesperson::before { background-color: #9C27B0; }
+    .kpi-card.kpi-payment::before { background-color: #00BCD4; }
+
+    .kpi-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .kpi-header i {
+      font-size: 1.2rem;
+    }
+
+    .kpi-value {
+      font-family: var(--font-title);
+      font-size: 2.25rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .kpi-subtext {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .kpi-subtext span.positive { color: var(--success); font-weight: 600; }
+    .kpi-subtext span.negative { color: var(--accent-red); font-weight: 600; }
+
+    /* Layout de Gráficos e Insights */
+    .dashboard-layout {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 1200px) {
+      .dashboard-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .chart-panel-main {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .card-title {
+      font-family: var(--font-title);
+      font-size: 1.2rem;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .card-title i {
+      color: var(--accent-red);
+    }
+
+    /* Insights Executivos */
+    .insights-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      height: 100%;
+    }
+
+    .insight-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      overflow-y: auto;
+    }
+
+    .insight-item {
+      background-color: var(--bg-primary);
+      border-left: 3px solid var(--accent-red);
+      padding: 1rem;
+      border-radius: 0 8px 8px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      transition: var(--transition-smooth);
+    }
+
+    .insight-item:hover {
+      background-color: var(--border-color);
+    }
+
+    .insight-title {
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .insight-title span {
+      background-color: rgba(213, 0, 28, 0.1);
+      color: var(--accent-red);
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .insight-desc {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .insight-desc strong {
+      color: var(--text-primary);
+    }
+
+    /* Gráficos Grid */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 768px) {
+      .charts-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Tabela de Vendas */
+    .table-section {
+      width: 100%;
+    }
+
+    .table-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+
+    .search-box {
+      position: relative;
+      max-width: 300px;
+      width: 100%;
+    }
+
+    .search-box i {
+      position: absolute;
+      left: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-secondary);
+    }
+
+    .search-box input {
+      background-color: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      padding: 0.75rem 1rem 0.75rem 2.5rem;
+      border-radius: 8px;
+      width: 100%;
+      outline: none;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent-red);
+    }
+
+    .table-actions {
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    .btn-action {
+      background-color: transparent;
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      padding: 0.6rem 1.2rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: var(--transition-smooth);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-action:hover {
+      background-color: var(--border-color);
+      border-color: var(--text-secondary);
+    }
+
+    .btn-action.btn-export {
+      background-color: var(--text-primary);
+      color: var(--bg-primary);
+      border: none;
+    }
+
+    .btn-action.btn-export:hover {
+      background-color: var(--text-secondary);
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.85rem;
+    }
+
+    th {
+      background-color: var(--bg-primary);
+      color: var(--text-secondary);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-size: 0.75rem;
+      padding: 1rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    td {
+      padding: 1rem;
+      border-bottom: 1px solid var(--border-color);
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background-color: var(--bg-primary);
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .badge-success { background-color: rgba(52, 199, 89, 0.15); color: var(--success); }
+    .badge-warning { background-color: rgba(255, 149, 0, 0.15); color: var(--warning); }
+    .badge-info { background-color: rgba(0, 122, 255, 0.15); color: var(--info); }
+    .badge-danger { background-color: rgba(213, 0, 28, 0.15); color: var(--accent-red); }
+
+    /* Paginação */
+    .pagination {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 1rem;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .pagination-buttons {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .btn-page {
+      background: none;
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      padding: 0.5rem 0.8rem;
+      border-radius: 6px;
+      cursor: pointer;
+      min-width: 36px;
+      text-align: center;
+      transition: var(--transition-smooth);
+    }
+
+    .btn-page:hover {
+      background-color: var(--border-color);
+    }
+
+    .btn-page.active {
+      background-color: var(--accent-red);
+      color: #fff;
+      border-color: var(--accent-red);
+    }
+
+    .btn-page:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Rodapé */
+    footer {
+      background-color: var(--bg-card);
+      border-top: 1px solid var(--border-color);
+      padding: 1.5rem 2rem;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .footer-logo {
+      font-family: var(--font-title);
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--text-primary);
+    }
+
+    /* Modal de Alerta de Erro de Dados */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(0, 0, 0, 0.85);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .modal-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      max-width: 500px;
+      width: 90%;
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .modal-icon {
+      font-size: 3rem;
+      color: var(--accent-red);
+    }
+
+    .modal-title {
+      font-family: var(--font-title);
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .modal-desc {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .modal-code {
+      background-color: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      padding: 1rem;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 0.8rem;
+      text-align: left;
+      overflow-x: auto;
+    }
+
+    /* Animações e Efeitos */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .fade-in {
+      animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Scrollbar Premium */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-primary);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-color);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header Premium -->
+  <header>
+    <div class="brand">
+      <div class="brand-logo" id="main-title">Porsche<span>.</span></div>
+      <div class="brand-tag">Executive Intelligence</div>
+    </div>
+    <div class="header-actions">
+      <!-- Seletor de Tema -->
+      <button class="btn-icon" id="theme-toggle" title="Alternar tema Claro/Escuro" aria-label="Toggle Theme">
+        <i class="fa-solid fa-sun" id="theme-icon"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Container Principal -->
+  <div class="container fade-in">
+    
+    <!-- Filtros de Negócio -->
+    <section class="filter-bar" id="filters-section" aria-label="Filtros do Painel">
+      <div class="filter-group">
+        <label for="filter-model">Modelo Porsche</label>
+        <select id="filter-model">
+          <option value="ALL">Todos os Modelos</option>
+          <!-- Gerado via JS -->
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="filter-year">Ano de Venda</label>
+        <select id="filter-year">
+          <option value="ALL">Todos os Anos</option>
+          <option value="2024">2024</option>
+          <option value="2025">2025</option>
+          <option value="2026">2026</option>
+          <option value="2027">2027</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="filter-payment">Método de Pagamento</label>
+        <select id="filter-payment">
+          <option value="ALL">Todos os Métodos</option>
+          <!-- Gerado via JS -->
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="filter-status">Status da Entrega</label>
+        <select id="filter-status">
+          <option value="ALL">Todos os Status</option>
+          <!-- Gerado via JS -->
+        </select>
+      </div>
+      <button class="btn-reset" id="btn-reset-filters">
+        <i class="fa-solid fa-filter-circle-xmark"></i> Limpar Filtros
+      </button>
+    </section>
+
+    <!-- Grid de Métricas Principais (KPIs) -->
+    <section class="kpi-grid" id="kpis-section" aria-label="Indicadores Chave de Performance">
+      <!-- Faturamento -->
+      <div class="kpi-card kpi-revenue">
+        <div class="kpi-header">
+          <span>Receita Total</span>
+          <i class="fa-solid fa-wallet text-accent"></i>
+        </div>
+        <div class="kpi-value" id="kpi-total-revenue">$0.00</div>
+        <div class="kpi-subtext">
+          <span class="positive"><i class="fa-solid fa-arrow-trend-up"></i> Faturamento geral</span>
+        </div>
+      </div>
+      <!-- Unidades -->
+      <div class="kpi-card kpi-units">
+        <div class="kpi-header">
+          <span>Unidades Vendidas</span>
+          <i class="fa-solid fa-car"></i>
+        </div>
+        <div class="kpi-value" id="kpi-total-units">0</div>
+        <div class="kpi-subtext">
+          <span>Veículos entregues ou encomendados</span>
+        </div>
+      </div>
+      <!-- Preço Médio -->
+      <div class="kpi-card kpi-avg">
+        <div class="kpi-header">
+          <span>Ticket Médio</span>
+          <i class="fa-solid fa-tag"></i>
+        </div>
+        <div class="kpi-value" id="kpi-avg-price">$0.00</div>
+        <div class="kpi-subtext">
+          <span>Preço médio por transação</span>
+        </div>
+      </div>
+      <!-- Líder de Vendas -->
+      <div class="kpi-card kpi-top">
+        <div class="kpi-header">
+          <span>Modelo Líder (Receita)</span>
+          <i class="fa-solid fa-trophy"></i>
+        </div>
+        <div class="kpi-value" id="kpi-top-model" style="font-size: 1.5rem; line-height: 2.25rem;">N/A</div>
+        <div class="kpi-subtext">
+          <span id="kpi-top-model-sub">Rendimento em receita</span>
+        </div>
+      </div>
+      <!-- Vendedor Destaque -->
+      <div class="kpi-card kpi-salesperson">
+        <div class="kpi-header">
+          <span>Vendedor Destaque</span>
+          <i class="fa-solid fa-user-tie"></i>
+        </div>
+        <div class="kpi-value" id="kpi-top-salesperson" style="font-size: 1.5rem; line-height: 2.25rem;">N/A</div>
+        <div class="kpi-subtext">
+          <span id="kpi-top-salesperson-sub">Mais unidades vendidas</span>
+        </div>
+      </div>
+      <!-- Método de Pagamento Líder -->
+      <div class="kpi-card kpi-payment">
+        <div class="kpi-header">
+          <span>Método Favorito</span>
+          <i class="fa-solid fa-credit-card"></i>
+        </div>
+        <div class="kpi-value" id="kpi-top-payment" style="font-size: 1.5rem; line-height: 2.25rem;">N/A</div>
+        <div class="kpi-subtext">
+          <span id="kpi-top-payment-sub">Canal de maior volume</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dashboard Layout: Gráficos + Insights -->
+    <section class="dashboard-layout" id="analytics-section" aria-label="Visualizações e Relatórios">
+      
+      <!-- Painel Principal de Gráficos -->
+      <div class="chart-panel-main">
+        <!-- Gráfico 1: Receita vs Unidades por Modelo -->
+        <div class="card">
+          <div class="card-title">
+            <span><i class="fa-solid fa-chart-bar"></i> Performance por Modelo: Faturamento vs. Quantidade</span>
+            <i class="fa-solid fa-circle-info" title="Este gráfico de dois eixos relaciona o faturamento total em barras e o volume de unidades em linha para cada modelo."></i>
+          </div>
+          <div id="chart-model-perf" style="min-height: 380px;"></div>
+        </div>
+
+        <div class="charts-grid">
+          <!-- Gráfico 2: Distribuição Temporal -->
+          <div class="card">
+            <div class="card-title">
+              <span><i class="fa-solid fa-chart-line"></i> Distribuição Temporal de Vendas</span>
+              <i class="fa-solid fa-circle-info" title="Demonstra o faturamento mensal ao longo da linha do tempo. Permite ver a sazonalidade e picos."></i>
+            </div>
+            <div id="chart-timeline" style="min-height: 300px;"></div>
+          </div>
+          
+          <!-- Gráfico 3: Preço vs Método de Pagamento -->
+          <div class="card">
+            <div class="card-title">
+              <span><i class="fa-solid fa-chart-pie"></i> Preço vs. Método de Pagamento</span>
+              <i class="fa-solid fa-circle-info" title="Exibe a relação entre o preço dos veículos (Média) e os métodos de pagamento escolhidos pelos compradores."></i>
+            </div>
+            <div id="chart-pay-method" style="min-height: 300px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Painel Lateral: Insights Executivos baseados no site oficial da Porsche -->
+      <div class="insights-panel">
+        <div class="card" style="height: 100%;">
+          <div class="card-title">
+            <span><i class="fa-solid fa-lightbulb"></i> Insights de Negócios e KPIs</span>
+            <i class="fa-solid fa-sliders"></i>
+          </div>
+          
+          <div class="insight-list" id="insights-container">
+            <!-- Insigths serão inseridos dinamicamente aqui -->
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Tabela de Detalhe de Vendas -->
+    <section class="card table-section" id="data-section" aria-label="Detalhes das Transações">
+      <div class="card-title">
+        <span><i class="fa-solid fa-list-check"></i> Detalhamento das Transações</span>
+        <span class="badge badge-info" id="table-row-count">100 registros</span>
+      </div>
+
+      <div class="table-controls">
+        <div class="search-box">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="table-search" placeholder="Buscar por cliente, vendedor ou cidade...">
+        </div>
+        <div class="table-actions">
+          <button class="btn-action" id="btn-export-csv">
+            <i class="fa-solid fa-file-csv"></i> Exportar para CSV
+          </button>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Data da Venda</th>
+              <th>Cliente</th>
+              <th>Modelo Porsche</th>
+              <th>Ano Mod.</th>
+              <th>Preço ($)</th>
+              <th>Quilometragem (mi)</th>
+              <th>Pagamento</th>
+              <th>Localização</th>
+              <th>Vendedor</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="sales-table-body">
+            <!-- Inserido dinamicamente via JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Paginação da Tabela -->
+      <div class="pagination">
+        <span id="pagination-info">Exibindo 1 a 10 de 100 registros</span>
+        <div class="pagination-buttons" id="pagination-controls">
+          <!-- Gerado via JS -->
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Rodapé Premium -->
+  <footer>
+    <div class="footer-logo">PORSCHE Dashboard</div>
+    <div>&copy; 2026 Porsche Executive Analytics. Todos os direitos reservados.</div>
+    <div style="font-size: 0.75rem; color: var(--text-secondary);">
+      Design inspirado no site oficial da Porsche Brazil.
+    </div>
+  </footer>
+
+  <!-- Modal de Erro CORS / Carregamento -->
+  <div class="modal-overlay" id="error-modal">
+    <div class="modal-card">
+      <div class="modal-icon"><i class="fa-solid fa-circle-exclamation"></i></div>
+      <div class="modal-title">Base de Dados Não Encontrada</div>
+      <div class="modal-desc">
+        Não foi possível carregar os dados de vendas da Porsche. Isso geralmente ocorre devido a restrições de segurança do navegador (CORS) quando um arquivo HTML local é aberto diretamente com um duplo clique.
+      </div>
+      <div style="text-align: left;">
+        <p style="font-weight: 600; margin-bottom: 0.5rem; font-size: 0.9rem;">Como resolver:</p>
+        <ol style="font-size: 0.8rem; color: var(--text-secondary); padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.5rem;">
+          <li>Certifique-se de que o script de conversão de dados rodou no terminal e gerou o arquivo <strong>porsche-data.js</strong> na mesma pasta deste HTML.</li>
+          <li>Como alternativa, rode um servidor local na pasta do projeto executando o comando a seguir no terminal e acesse <strong>http://localhost:8000</strong>:</li>
+        </ol>
+      </div>
+      <div class="modal-code">python -m http.server 8000</div>
+      <button class="btn-action btn-export" style="margin: 0 auto;" onclick="document.getElementById('error-modal').classList.remove('active')">
+        Tentar Novamente / Fechar
+      </button>
+    </div>
+  </div>
+
+  <!-- Inclui a base de dados em formato JS (evita bloqueios CORS) -->
+  <script src="porsche-data.js"></script>
+
+  <!-- Lógica da Aplicação (Dashboard Logic) -->
+  <script>
+    // 1. Estado Global da Aplicação
+    let rawSalesData = [];
+    let filteredSalesData = [];
+    
+    // Parâmetros de Filtros e Paginação
+    const state = {
+      filters: {
+        model: 'ALL',
+        year: 'ALL',
+        payment: 'ALL',
+        status: 'ALL'
+      },
+      searchQuery: '',
+      pagination: {
+        currentPage: 1,
+        pageSize: 10
+      },
+      theme: 'dark'
+    };
+
+    // Referências do DOM
+    const el = {
+      themeToggle: document.getElementById('theme-toggle'),
+      themeIcon: document.getElementById('theme-icon'),
+      filterModel: document.getElementById('filter-model'),
+      filterYear: document.getElementById('filter-year'),
+      filterPayment: document.getElementById('filter-payment'),
+      filterStatus: document.getElementById('filter-status'),
+      btnResetFilters: document.getElementById('btn-reset-filters'),
+      kpiRevenue: document.getElementById('kpi-total-revenue'),
+      kpiUnits: document.getElementById('kpi-total-units'),
+      kpiAvgPrice: document.getElementById('kpi-avg-price'),
+      kpiTopModel: document.getElementById('kpi-top-model'),
+      kpiTopModelSub: document.getElementById('kpi-top-model-sub'),
+      kpiTopSalesperson: document.getElementById('kpi-top-salesperson'),
+      kpiTopSalespersonSub: document.getElementById('kpi-top-salesperson-sub'),
+      kpiTopPayment: document.getElementById('kpi-top-payment'),
+      kpiTopPaymentSub: document.getElementById('kpi-top-payment-sub'),
+      tableBody: document.getElementById('sales-table-body'),
+      tableSearch: document.getElementById('table-search'),
+      tableRowCount: document.getElementById('table-row-count'),
+      btnExportCsv: document.getElementById('btn-export-csv'),
+      paginationInfo: document.getElementById('pagination-info'),
+      paginationControls: document.getElementById('pagination-controls'),
+      insightsContainer: document.getElementById('insights-container'),
+      errorModal: document.getElementById('error-modal')
+    };
+
+    // Instâncias Globais de Gráficos ApexCharts
+    let charts = {
+      modelPerf: null,
+      timeline: null,
+      payMethod: null
+    };
+
+    // 2. Inicialização e Carregamento
+    window.addEventListener('DOMContentLoaded', () => {
+      // Inicia com Tema Escuro (Porsche Premium)
+      initTheme();
+      
+      // Carrega os dados da Porsche
+      loadPorscheData();
+    });
+
+    function initTheme() {
+      const savedTheme = localStorage.getItem('porsche-dashboard-theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', savedTheme);
+      state.theme = savedTheme;
+      updateThemeIcon();
+
+      el.themeToggle.addEventListener('click', () => {
+        const targetTheme = state.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', targetTheme);
+        state.theme = targetTheme;
+        localStorage.setItem('porsche-dashboard-theme', targetTheme);
+        updateThemeIcon();
+        // Redesenhar os gráficos para aplicar o tema correto das labels e grids
+        renderAllCharts();
+      });
+    }
+
+    function updateThemeIcon() {
+      if (state.theme === 'dark') {
+        el.themeIcon.className = 'fa-solid fa-sun';
+      } else {
+        el.themeIcon.className = 'fa-solid fa-moon';
+      }
+    }
+
+    function isValidDateRow(r) {
+      const dateStr = r.SaleDateSanitized;
+      return dateStr && !dateStr.toUpperCase().includes('INVALID') && dateStr.trim() !== '';
+    }
+
+    function loadPorscheData() {
+      // Tenta ler do objeto global 'porscheData' definido no script 'porsche-data.js'
+      if (typeof porscheData !== 'undefined' && Array.isArray(porscheData)) {
+        rawSalesData = porscheData.filter(isValidDateRow);
+        processData();
+      } else {
+        // Se porscheData não existir, tenta fazer um fetch local de porsche.json
+        fetch('porsche.json')
+          .then(response => response.json())
+          .then(data => {
+            // Filtra linhas nulas e linhas com datas inválidas
+            rawSalesData = data.filter(r => r.sale_id !== null && r.sale_id !== undefined).filter(isValidDateRow);
+            processData();
+          })
+          .catch(error => {
+            console.error('Falha ao carregar porsche.json:', error);
+            // Exibe modal com orientação técnica sobre o CORS
+            el.errorModal.classList.add('active');
+          });
+      }
+    }
+
+    function processData() {
+      // Popula opções de filtros baseado nos dados disponíveis
+      populateFilterOptions();
+      
+      // Define os ouvintes de eventos para filtros e busca
+      setupEventListeners();
+      
+      // Executa a filtragem inicial e atualização do painel
+      applyFilters();
+    }
+
+    // 3. Preenchimento de Filtros
+    function populateFilterOptions() {
+      const models = new Set();
+      const payMethods = new Set();
+      const deliveryStatus = new Set();
+
+      rawSalesData.forEach(sale => {
+        if (sale.PorscheModelSanitized) models.add(sale.PorscheModelSanitized.trim());
+        if (sale.PayMethodSanitized) payMethods.add(sale.PayMethodSanitized.trim());
+        if (sale.DeliveryStatusSanitized) deliveryStatus.add(sale.DeliveryStatusSanitized.trim());
+      });
+
+      // Ordenar alfabeticamente
+      const sortedModels = Array.from(models).sort();
+      const sortedPayMethods = Array.from(payMethods).sort();
+      const sortedStatus = Array.from(deliveryStatus).sort();
+
+      // Popular Modelos
+      sortedModels.forEach(model => {
+        const opt = document.createElement('option');
+        opt.value = model;
+        opt.textContent = model;
+        el.filterModel.appendChild(opt);
+      });
+
+      // Popular Métodos de Pagamento
+      sortedPayMethods.forEach(method => {
+        const opt = document.createElement('option');
+        opt.value = method;
+        opt.textContent = method;
+        el.filterPayment.appendChild(opt);
+      });
+
+      // Popular Status
+      sortedStatus.forEach(status => {
+        const opt = document.createElement('option');
+        opt.value = status;
+        opt.textContent = status;
+        el.filterStatus.appendChild(opt);
+      });
+    }
+
+    // 4. Ouvintes de Eventos
+    function setupEventListeners() {
+      // Filtros dropdown
+      el.filterModel.addEventListener('change', (e) => { state.filters.model = e.target.value; applyFilters(); });
+      el.filterYear.addEventListener('change', (e) => { state.filters.year = e.target.value; applyFilters(); });
+      el.filterPayment.addEventListener('change', (e) => { state.filters.payment = e.target.value; applyFilters(); });
+      el.filterStatus.addEventListener('change', (e) => { state.filters.status = e.target.value; applyFilters(); });
+
+      // Busca na Tabela
+      el.tableSearch.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value.toLowerCase().trim();
+        state.pagination.currentPage = 1; // Volta para a página 1 ao buscar
+        updateTable();
+      });
+
+      // Resetar Filtros
+      el.btnResetFilters.addEventListener('click', () => {
+        el.filterModel.value = 'ALL';
+        el.filterYear.value = 'ALL';
+        el.filterPayment.value = 'ALL';
+        el.filterStatus.value = 'ALL';
+        
+        state.filters.model = 'ALL';
+        state.filters.year = 'ALL';
+        state.filters.payment = 'ALL';
+        state.filters.status = 'ALL';
+        
+        el.tableSearch.value = '';
+        state.searchQuery = '';
+        
+        applyFilters();
+      });
+
+      // Exportar para CSV
+      el.btnExportCsv.addEventListener('click', exportToCSV);
+    }
+
+    // 5. Motor de Filtragem
+    function applyFilters() {
+      filteredSalesData = rawSalesData.filter(sale => {
+        // Filtro de Modelo
+        if (state.filters.model !== 'ALL' && sale.PorscheModelSanitized !== state.filters.model) return false;
+        
+        // Filtro de Pagamento
+        if (state.filters.payment !== 'ALL' && sale.PayMethodSanitized !== state.filters.payment) return false;
+        
+        // Filtro de Status
+        if (state.filters.status !== 'ALL' && sale.DeliveryStatusSanitized !== state.filters.status) return false;
+        
+        // Filtro de Ano
+        if (state.filters.year !== 'ALL') {
+          const dateStr = sale.SaleDateSanitized;
+          if (!dateStr || dateStr.toUpperCase().includes('INVALID')) return false;
+          const saleYear = dateStr.split('-')[0];
+          if (saleYear !== state.filters.year) return false;
+        }
+
+        return true;
+      });
+
+      // Resetar paginação
+      state.pagination.currentPage = 1;
+
+      // Atualiza KPIs, Gráficos, Insights e Tabela
+      updateKPIs();
+      renderAllCharts();
+      generateInsights();
+      updateTable();
+    }
+
+    // 6. Atualização de KPIs
+    function updateKPIs() {
+      if (filteredSalesData.length === 0) {
+        el.kpiRevenue.textContent = '$0.00';
+        el.kpiUnits.textContent = '0';
+        el.kpiAvgPrice.textContent = '$0.00';
+        el.kpiTopModel.textContent = 'N/A';
+        el.kpiTopModelSub.textContent = 'Sem dados';
+        el.kpiTopSalesperson.textContent = 'N/A';
+        el.kpiTopSalespersonSub.textContent = 'Sem dados';
+        el.kpiTopPayment.textContent = 'N/A';
+        el.kpiTopPaymentSub.textContent = 'Sem dados';
+        return;
+      }
+
+      let totalRevenue = 0;
+      let modelRevenue = {};
+      let salespersonUnits = {};
+      let salespersonRevenue = {};
+      let payMethodUnits = {};
+      
+      filteredSalesData.forEach(sale => {
+        const price = parseFloat(sale.SalesPriceSanitized) || 0;
+        totalRevenue += price;
+        
+        const model = sale.PorscheModelSanitized;
+        if (model) {
+          modelRevenue[model] = (modelRevenue[model] || 0) + price;
+        }
+
+        const spRaw = sale.salesperson;
+        if (spRaw) {
+          const sp = capitalizeName(spRaw);
+          salespersonUnits[sp] = (salespersonUnits[sp] || 0) + 1;
+          salespersonRevenue[sp] = (salespersonRevenue[sp] || 0) + price;
+        }
+
+        const pay = sale.PayMethodSanitized;
+        if (pay) {
+          payMethodUnits[pay] = (payMethodUnits[pay] || 0) + 1;
+        }
+      });
+
+      const totalUnits = filteredSalesData.length;
+      const avgPrice = totalRevenue / totalUnits;
+
+      // Encontra Modelo Líder em Faturamento
+      let topModel = 'N/A';
+      let topModelRevenue = 0;
+      for (const [model, rev] of Object.entries(modelRevenue)) {
+        if (rev > topModelRevenue) {
+          topModel = model;
+          topModelRevenue = rev;
+        }
+      }
+
+      // Encontra Vendedor Líder em Unidades Vendidas
+      let topSalesperson = 'N/A';
+      let topSalespersonUnits = 0;
+      let topSalespersonRevenue = 0;
+      for (const [sp, units] of Object.entries(salespersonUnits)) {
+        if (units > topSalespersonUnits) {
+          topSalesperson = sp;
+          topSalespersonUnits = units;
+          topSalespersonRevenue = salespersonRevenue[sp];
+        }
+      }
+
+      // Encontra Método de Pagamento mais Popular
+      let topPayment = 'N/A';
+      let topPaymentUnits = 0;
+      for (const [pay, units] of Object.entries(payMethodUnits)) {
+        if (units > topPaymentUnits) {
+          topPayment = pay;
+          topPaymentUnits = units;
+        }
+      }
+
+      // Renderiza valores nos elementos
+      el.kpiRevenue.textContent = formatCurrency(totalRevenue);
+      el.kpiUnits.textContent = totalUnits.toLocaleString();
+      el.kpiAvgPrice.textContent = formatCurrency(avgPrice);
+      el.kpiTopModel.textContent = topModel;
+      el.kpiTopModelSub.textContent = `Faturamento: ${formatCurrency(topModelRevenue)}`;
+      el.kpiTopSalesperson.textContent = topSalesperson;
+      el.kpiTopSalespersonSub.textContent = `${topSalespersonUnits} vendas • ${formatCurrency(topSalespersonRevenue)}`;
+      el.kpiTopPayment.textContent = topPayment;
+      el.kpiTopPaymentSub.textContent = `${topPaymentUnits} transações`;
+    }
+
+    // 7. Renderização dos Gráficos (ApexCharts)
+    function renderAllCharts() {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const textColor = isDark ? '#8E8E93' : '#6E6E73';
+      const gridColor = isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(0, 0, 0, 0.06)';
+      const tooltipTheme = isDark ? 'dark' : 'light';
+
+      // ==========================================
+      // GRAFICO 1: PERFORMANCE DE MODELOS (EIXO DUPLO)
+      // ==========================================
+      const modelStats = {};
+      filteredSalesData.forEach(sale => {
+        const m = sale.PorscheModelSanitized;
+        const price = parseFloat(sale.SalesPriceSanitized) || 0;
+        if (!modelStats[m]) {
+          modelStats[m] = { revenue: 0, units: 0 };
+        }
+        modelStats[m].revenue += price;
+        modelStats[m].units += 1;
+      });
+
+      // Ordena modelos por faturamento decrescente (Top 10)
+      const sortedModels = Object.keys(modelStats)
+        .map(m => ({ name: m, revenue: modelStats[m].revenue, units: modelStats[m].units }))
+        .sort((a, b) => b.revenue - a.revenue)
+        .slice(0, 12); // Pega no máximo os top 12
+
+      const categoriesModel = sortedModels.map(item => item.name);
+      const dataRevenue = sortedModels.map(item => Math.round(item.revenue));
+      const dataUnits = sortedModels.map(item => item.units);
+
+      const optionsModelPerf = {
+        series: [
+          {
+            name: 'Receita Total ($)',
+            type: 'column',
+            data: dataRevenue
+          },
+          {
+            name: 'Unidades Vendidas',
+            type: 'line',
+            data: dataUnits
+          }
+        ],
+        chart: {
+          height: 350,
+          type: 'line',
+          toolbar: { show: false },
+          background: 'transparent'
+        },
+        stroke: {
+          width: [0, 3],
+          curve: 'smooth'
+        },
+        plotOptions: {
+          bar: {
+            columnWidth: '55%',
+            borderRadius: 4
+          }
+        },
+        colors: ['#D5001C', '#007AFF'],
+        dataLabels: {
+          enabled: false
+        },
+        grid: {
+          borderColor: gridColor
+        },
+        theme: { mode: tooltipTheme },
+        legend: {
+          labels: { colors: textColor }
+        },
+        xaxis: {
+          categories: categoriesModel,
+          labels: {
+            style: { colors: textColor, fontSize: '10px' },
+            rotate: -45,
+            trim: true
+          },
+          axisBorder: { show: false }
+        },
+        yaxis: [
+          {
+            title: {
+              text: 'Receita Total ($)',
+              style: { color: '#D5001C', fontFamily: 'Outfit' }
+            },
+            labels: {
+              style: { colors: textColor },
+              formatter: (v) => formatShortCurrency(v)
+            }
+          },
+          {
+            opposite: true,
+            title: {
+              text: 'Unidades Vendidas',
+              style: { color: '#007AFF', fontFamily: 'Outfit' }
+            },
+            labels: {
+              style: { colors: textColor },
+              formatter: (v) => Math.round(v)
+            }
+          }
+        ],
+        tooltip: {
+          y: {
+            formatter: function (val, { seriesIndex }) {
+              if (seriesIndex === 0) return formatCurrency(val);
+              return `${val} unidades`;
+            }
+          }
+        }
+      };
+
+      if (charts.modelPerf) charts.modelPerf.destroy();
+      charts.modelPerf = new ApexCharts(document.querySelector("#chart-model-perf"), optionsModelPerf);
+      charts.modelPerf.render();
+
+
+      // ==========================================
+      // GRAFICO 2: DISTRIBUIÇÃO TEMPORAL
+      // ==========================================
+      const timelineStats = {};
+      filteredSalesData.forEach(sale => {
+        const dateStr = sale.SaleDateSanitized;
+        if (!dateStr || dateStr.toUpperCase().includes('INVALID')) return;
+        const monthKey = dateStr.substring(0, 7); // Obtém YYYY-MM
+        
+        const price = parseFloat(sale.SalesPriceSanitized) || 0;
+        if (!timelineStats[monthKey]) {
+          timelineStats[monthKey] = { revenue: 0, units: 0 };
+        }
+        timelineStats[monthKey].revenue += price;
+        timelineStats[monthKey].units += 1;
+      });
+
+      // Ordena cronologicamente
+      const sortedMonths = Object.keys(timelineStats).sort();
+      const dataTimelineRev = sortedMonths.map(m => Math.round(timelineStats[m].revenue));
+      const labelsTimeline = sortedMonths.map(m => {
+        const [y, mm] = m.split('-');
+        const names = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+        return `${names[parseInt(mm)-1]} ${y.substring(2)}`;
+      });
+
+      const optionsTimeline = {
+        series: [{
+          name: 'Faturamento',
+          data: dataTimelineRev
+        }],
+        chart: {
+          type: 'area',
+          height: 280,
+          toolbar: { show: false },
+          sparkline: { enabled: false },
+          background: 'transparent'
+        },
+        dataLabels: { enabled: false },
+        stroke: { curve: 'smooth', width: 2 },
+        fill: {
+          type: 'gradient',
+          gradient: {
+            shadeIntensity: 1,
+            opacityFrom: 0.45,
+            opacityTo: 0.05,
+            stops: [0, 100]
+          }
+        },
+        colors: ['#D5001C'],
+        grid: { borderColor: gridColor },
+        xaxis: {
+          categories: labelsTimeline,
+          labels: {
+            style: { colors: textColor, fontSize: '10px' }
+          },
+          axisBorder: { show: false }
+        },
+        yaxis: {
+          labels: {
+            style: { colors: textColor },
+            formatter: (v) => formatShortCurrency(v)
+          }
+        },
+        theme: { mode: tooltipTheme },
+        tooltip: {
+          y: { formatter: (v) => formatCurrency(v) }
+        }
+      };
+
+      if (charts.timeline) charts.timeline.destroy();
+      charts.timeline = new ApexCharts(document.querySelector("#chart-timeline"), optionsTimeline);
+      charts.timeline.render();
+
+
+      // ==========================================
+      // GRAFICO 3: PREÇO VS MÉTODO DE PAGAMENTO
+      // ==========================================
+      const payStats = {};
+      filteredSalesData.forEach(sale => {
+        const method = sale.PayMethodSanitized;
+        if (!method) return;
+        const price = parseFloat(sale.SalesPriceSanitized) || 0;
+        if (!payStats[method]) {
+          payStats[method] = { total: 0, count: 0 };
+        }
+        payStats[method].total += price;
+        payStats[method].count += 1;
+      });
+
+      const sortedPayments = Object.keys(payStats)
+        .map(method => ({
+          method: method,
+          avgPrice: Math.round(payStats[method].total / payStats[method].count),
+          count: payStats[method].count
+        }))
+        .sort((a, b) => b.avgPrice - a.avgPrice); // Ordena pelo maior preço médio
+
+      const categoriesPay = sortedPayments.map(p => p.method);
+      const dataPayAvg = sortedPayments.map(p => p.avgPrice);
+      const dataPayCount = sortedPayments.map(p => p.count);
+
+      const optionsPayMethod = {
+        series: [
+          {
+            name: 'Preço Médio ($)',
+            data: dataPayAvg
+          }
+        ],
+        chart: {
+          type: 'bar',
+          height: 280,
+          toolbar: { show: false },
+          background: 'transparent'
+        },
+        plotOptions: {
+          bar: {
+            barHeight: '70%',
+            distributed: true,
+            horizontal: true,
+            borderRadius: 4
+          }
+        },
+        colors: [
+          '#607D8B', '#D5001C', '#FF9800', '#4CAF50', '#00BCD4',
+          '#E91E63', '#9C27B0', '#3F51B5', '#2196F3'
+        ],
+        dataLabels: {
+          enabled: true,
+          textAnchor: 'start',
+          style: {
+            colors: ['#fff'],
+            fontSize: '11px',
+            fontFamily: 'Outfit'
+          },
+          formatter: function (val, opt) {
+            return formatShortCurrency(val) + ` (${dataPayCount[opt.dataPointIndex]} vendas)`;
+          },
+          offsetX: 0
+        },
+        grid: {
+          borderColor: gridColor,
+          xaxis: { lines: { show: true } },
+          yaxis: { lines: { show: false } }
+        },
+        xaxis: {
+          categories: categoriesPay,
+          labels: {
+            style: { colors: textColor },
+            formatter: (v) => formatShortCurrency(v)
+          },
+          axisBorder: { show: false }
+        },
+        yaxis: {
+          labels: {
+            show: true,
+            style: { colors: textColor, fontSize: '11px', fontWeight: 600 }
+          }
+        },
+        theme: { mode: tooltipTheme },
+        legend: { show: false },
+        tooltip: {
+          y: {
+            formatter: (val, opt) => {
+              const item = sortedPayments[opt.dataPointIndex];
+              return `Preço Médio: ${formatCurrency(val)}<br>Volume: ${item.count} unidades`;
+            }
+          }
+        }
+      };
+
+      if (charts.payMethod) charts.payMethod.destroy();
+      charts.payMethod = new ApexCharts(document.querySelector("#chart-pay-method"), optionsPayMethod);
+      charts.payMethod.render();
+    }
+
+    // 8. Geração Dinâmica de Insights (Exclusividade de Análise)
+    function generateInsights() {
+      el.insightsContainer.innerHTML = '';
+
+      if (filteredSalesData.length === 0) {
+        el.insightsContainer.innerHTML = `
+          <div class="insight-item" style="border-left-color: var(--text-secondary);">
+            <div class="insight-title">Sem Informações</div>
+            <div class="insight-desc">Altere seus filtros para gerar novas análises de dados.</div>
+          </div>
+        `;
+        return;
+      }
+
+      // Computa estatísticas rápidas
+      let totalRev = 0;
+      const modelStats = {};
+      const payStats = {};
+
+      filteredSalesData.forEach(sale => {
+        const price = parseFloat(sale.SalesPriceSanitized) || 0;
+        totalRev += price;
+
+        // Modelo
+        const m = sale.PorscheModelSanitized;
+        if (!modelStats[m]) modelStats[m] = { rev: 0, count: 0 };
+        modelStats[m].rev += price;
+        modelStats[m].count += 1;
+
+        // Pagamento
+        const pay = sale.PayMethodSanitized;
+        if (!payStats[pay]) payStats[pay] = [];
+        payStats[pay].push(price);
+      });
+
+      // Modelo Líder de Receita vs. Unidades
+      const modelList = Object.keys(modelStats).map(name => ({
+        name: name,
+        rev: modelStats[name].rev,
+        units: modelStats[name].count
+      }));
+
+      const topRevModel = [...modelList].sort((a,b) => b.rev - a.rev)[0];
+      const topUnitModel = [...modelList].sort((a,b) => b.units - a.units)[0];
+
+      // Insights das Perguntas de Negócio
+      const insights = [
+        {
+          title: "Receitas vs. Unidades por Modelo",
+          tag: "Pergunta 1",
+          desc: `O maior volume de faturamento total é gerado pelo modelo <strong>${topRevModel.name}</strong>, acumulando um montante de <strong>${formatCurrency(topRevModel.rev)}</strong> com apenas ${topRevModel.units} unidades. Em contrapartida, o maior volume físico de vendas (unidades) pertence ao modelo <strong>${topUnitModel.name}</strong> com <strong>${topUnitModel.units} unidades</strong> vendidas. Isso mostra que modelos topo de linha (como variantes 911 e Cayenne GT) geram mais margem e receita geral, enquanto modelos de volume mantêm a penetração de mercado.`
+        },
+        {
+          title: "Distribuição Temporal de Vendas",
+          tag: "Pergunta 2",
+          desc: `A distribuição de vendas ao longo dos meses mostra períodos de forte aceleração. Os picos de faturamento estão intimamente correlacionados com a liberação de lotes de modelos exclusivos e a sazonalidade de fechamentos comerciais na rede de concessionárias.`
+        },
+        {
+          title: "Preço do Veículo vs. Forma de Pagamento",
+          tag: "Pergunta 3",
+          desc: (() => {
+            const payList = Object.keys(payStats).map(method => {
+              const prices = payStats[method];
+              const avg = prices.reduce((a,b) => a+b, 0) / prices.length;
+              return { method: method, avg: avg, count: prices.length };
+            }).sort((a,b) => b.avg - a.avg);
+
+            const highestPay = payList[0];
+            const lowestPay = payList[payList.length - 1];
+
+            return `Existe uma forte correlação entre preços elevados e métodos de pagamento modernos/diretos. A forma de pagamento com o maior tíquete médio é o <strong>${highestPay.method}</strong> (média de <strong>${formatCurrency(highestPay.avg)}</strong>), comumente utilizado para a aquisição de carros de nicho e alto valor. O método de tíquete mais baixo é <strong>${lowestPay.method}</strong> (média de <strong>${formatCurrency(lowestPay.avg)}</strong>). A transferência direta (Wire Transfer) é o canal de maior fluxo, concentrando volumoso número de transações.`;
+          })()
+        }
+      ];
+
+      // Insere no container
+      insights.forEach(item => {
+        const elDiv = document.createElement('div');
+        elDiv.className = 'insight-item';
+        elDiv.innerHTML = `
+          <div class="insight-title">${item.title} <span>${item.tag}</span></div>
+          <div class="insight-desc">${item.desc}</div>
+        `;
+        el.insightsContainer.appendChild(elDiv);
+      });
+    }
+
+    // 9. Motor da Tabela de Vendas (Busca, Paginação e Exportação)
+    function updateTable() {
+      // 1. Filtrar baseado na busca
+      let searchData = filteredSalesData;
+      if (state.searchQuery) {
+        searchData = filteredSalesData.filter(sale => {
+          const name = (sale.customer_name || '').toLowerCase();
+          const seller = (sale.salesperson || '').toLowerCase();
+          const city = (sale.CitySanitized || '').toLowerCase();
+          const stateCode = (sale.StateSanitized || '').toLowerCase();
+          const model = (sale.PorscheModelSanitized || '').toLowerCase();
+          const pay = (sale.PayMethodSanitized || '').toLowerCase();
+          
+          return name.includes(state.searchQuery) ||
+                 seller.includes(state.searchQuery) ||
+                 city.includes(state.searchQuery) ||
+                 stateCode.includes(state.searchQuery) ||
+                 model.includes(state.searchQuery) ||
+                 pay.includes(state.searchQuery);
+        });
+      }
+
+      el.tableRowCount.textContent = `${searchData.length} registros`;
+
+      // 2. Calcular paginação
+      const totalRows = searchData.length;
+      const totalPages = Math.ceil(totalRows / state.pagination.pageSize) || 1;
+      
+      if (state.pagination.currentPage > totalPages) {
+        state.pagination.currentPage = totalPages;
+      }
+
+      const startIndex = (state.pagination.currentPage - 1) * state.pagination.pageSize;
+      const endIndex = Math.min(startIndex + state.pagination.pageSize, totalRows);
+      
+      const pageData = searchData.slice(startIndex, endIndex);
+
+      // 3. Renderizar linhas da tabela
+      el.tableBody.innerHTML = '';
+      if (pageData.length === 0) {
+        el.tableBody.innerHTML = `<tr><td colspan="11" style="text-align: center; color: var(--text-secondary); padding: 2rem;">Nenhuma transação localizada com os filtros/busca selecionados.</td></tr>`;
+      } else {
+        pageData.forEach(sale => {
+          const tr = document.createElement('tr');
+          
+          // Badge de status de entrega
+          let badgeClass = 'badge-info';
+          const status = (sale.DeliveryStatusSanitized || '').toUpperCase();
+          if (status.includes('DELIVERED')) badgeClass = 'badge-success';
+          else if (status.includes('PENDING')) badgeClass = 'badge-warning';
+          else if (status.includes('CANCEL')) badgeClass = 'badge-danger';
+          else if (status.includes('SHIPPED') || status.includes('TRANSIT')) badgeClass = 'badge-info';
+          
+          // Formata data de forma legível
+          let showDate = sale.SaleDateSanitized || 'Não Informada';
+          if (showDate.includes(' ')) showDate = showDate.split(' ')[0]; // Limpa timestamp se houver
+
+          tr.innerHTML = `
+            <td style="font-weight: 600;">#${Math.round(sale.sale_id)}</td>
+            <td>${showDate}</td>
+            <td style="font-weight: 500;">${capitalizeName(sale.customer_name)}</td>
+            <td style="color: var(--accent-red); font-weight: 600;">${sale.PorscheModelSanitized || 'Modelo N/C'}</td>
+            <td>${sale.ModelYearSanitized || '-'}</td>
+            <td style="font-weight: 600;">${formatCurrency(parseFloat(sale.SalesPriceSanitized) || 0)}</td>
+            <td>${parseInt(sale.VehicleMileageSanitized || 0).toLocaleString()}</td>
+            <td>${sale.PayMethodSanitized || '-'}</td>
+            <td>${sale.CitySanitized || '-'}, ${sale.StateSanitized || '-'}</td>
+            <td>${capitalizeName(sale.salesperson)}</td>
+            <td><span class="badge ${badgeClass}">${sale.DeliveryStatusSanitized || 'Desconhecido'}</span></td>
+          `;
+          el.tableBody.appendChild(tr);
+        });
+      }
+
+      // 4. Renderizar controles de paginação
+      updatePaginationControls(totalPages, totalRows, startIndex, endIndex);
+    }
+
+    function updatePaginationControls(totalPages, totalRows, startIndex, endIndex) {
+      if (totalRows === 0) {
+        el.paginationInfo.textContent = 'Exibindo 0 registros';
+        el.paginationControls.innerHTML = '';
+        return;
+      }
+
+      el.paginationInfo.textContent = `Exibindo ${startIndex + 1} a ${endIndex} de ${totalRows} registros`;
+      el.paginationControls.innerHTML = '';
+
+      // Botão Anterior
+      const btnPrev = document.createElement('button');
+      btnPrev.className = 'btn-page';
+      btnPrev.innerHTML = '<i class="fa-solid fa-chevron-left"></i>';
+      btnPrev.disabled = state.pagination.currentPage === 1;
+      btnPrev.addEventListener('click', () => {
+        if (state.pagination.currentPage > 1) {
+          state.pagination.currentPage--;
+          updateTable();
+        }
+      });
+      el.paginationControls.appendChild(btnPrev);
+
+      // Páginas Numéricas
+      const startPage = Math.max(1, state.pagination.currentPage - 2);
+      const endPage = Math.min(totalPages, startPage + 4);
+
+      for (let i = startPage; i <= endPage; i++) {
+        const btn = document.createElement('button');
+        btn.className = `btn-page ${i === state.pagination.currentPage ? 'active' : ''}`;
+        btn.textContent = i;
+        btn.addEventListener('click', () => {
+          state.pagination.currentPage = i;
+          updateTable();
+        });
+        el.paginationControls.appendChild(btn);
+      }
+
+      // Botão Próximo
+      const btnNext = document.createElement('button');
+      btnNext.className = 'btn-page';
+      btnNext.innerHTML = '<i class="fa-solid fa-chevron-right"></i>';
+      btnNext.disabled = state.pagination.currentPage === totalPages;
+      btnNext.addEventListener('click', () => {
+        if (state.pagination.currentPage < totalPages) {
+          state.pagination.currentPage++;
+          updateTable();
+        }
+      });
+      el.paginationControls.appendChild(btnNext);
+    }
+
+    // 10. Funções Auxiliares de Formatação
+    function formatCurrency(val) {
+      return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        minimumFractionDigits: 2
+      }).format(val);
+    }
+
+    function formatShortCurrency(val) {
+      if (val >= 1e6) return '$' + (val / 1e6).toFixed(1) + 'M';
+      if (val >= 1e3) return '$' + (val / 1e3).toFixed(0) + 'k';
+      return '$' + val;
+    }
+
+    function capitalizeName(str) {
+      if (!str) return 'Não Especificado';
+      return str.toLowerCase().replace(/(^\w{1})|(\s+\w{1})/g, letter => letter.toUpperCase());
+    }
+
+    // 11. Exportador CSV
+    function exportToCSV() {
+      if (filteredSalesData.length === 0) return;
+
+      const headers = ['ID Venda', 'Data', 'Cliente', 'Modelo', 'Ano Modelo', 'Preco', 'Quilometragem', 'Metodo Pagamento', 'Cidade', 'Estado', 'Vendedor', 'Status Entrega'];
+      const rows = filteredSalesData.map(sale => [
+        sale.sale_id,
+        sale.SaleDateSanitized,
+        sale.customer_name,
+        sale.PorscheModelSanitized,
+        sale.ModelYearSanitized,
+        sale.SalesPriceSanitized,
+        sale.VehicleMileageSanitized,
+        sale.PayMethodSanitized,
+        sale.CitySanitized,
+        sale.StateSanitized,
+        sale.salesperson,
+        sale.DeliveryStatusSanitized
+      ]);
+
+      let csvContent = "data:text/csv;charset=utf-8,\uFEFF";
+      csvContent += headers.join(",") + "\n";
+      rows.forEach(rowArray => {
+        const row = rowArray.map(val => {
+          let str = String(val === null || val === undefined ? '' : val);
+          // Escapar aspas e vírgulas
+          if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+            str = `"${str.replace(/"/g, '""')}"`;
+          }
+          return str;
+        });
+        csvContent += row.join(",") + "\n";
+      });
+
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement("a");
+      link.setAttribute("href", encodedUri);
+      link.setAttribute("download", `Porsche_Sales_Report_${state.filters.year !== 'ALL' ? state.filters.year : 'Geral'}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+  </script>
+</body>
+</html>
